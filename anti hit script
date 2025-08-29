@@ -1,0 +1,37 @@
+-- ■ 基本準備
+local character = game.Players.LocalPlayer.Character or game.Players.LocalPlayer.CharacterAdded:Wait()
+local root = character:WaitForChild("HumanoidRootPart")
+
+-- ■ 巨大ヒットボックス生成
+local hitbox = Instance.new("Part")
+hitbox.Size = Vector3.new(50, 50, 50) -- 超巨大サイズ
+hitbox.Anchored = true               -- 上空で固定
+hitbox.CanCollide = false
+hitbox.Massless = true
+hitbox.Transparency = 0.5            -- デバッグ用
+hitbox.Name = "BrainrotHitbox"
+hitbox.Parent = workspace
+
+-- ■ 攻撃判定処理
+hitbox.Touched:Connect(function(other)
+    local hum = other.Parent:FindFirstChild("Humanoid")
+    if hum and other.Parent ~= character then
+        hum:TakeDamage(25)
+    end
+end)
+
+-- ■ ブレインロット取得検知
+local brainrot = workspace:WaitForChild("Brainrot")
+brainrot.Touched:Connect(function(hit)
+    if hit.Parent == character then
+        hitbox.CFrame = root.CFrame * CFrame.new(0, 100, 0) -- 上空に移動
+    end
+end)
+
+-- ■ キャラリセットでヒットボックス削除
+local humanoid = character:WaitForChild("Humanoid")
+humanoid.Died:Connect(function()
+    if hitbox then
+        hitbox:Destroy()
+    end
+end)
